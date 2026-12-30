@@ -1,0 +1,11 @@
+[
+ {"id":"bab","source":"Bab el-Mandeb Strait","name":"Red Sea entrance","short":"Red Sea","lat":12.6,"lon":43.3,"box":3.5},
+ {"id":"hor","source":"Strait of Hormuz","name":"Strait of Hormuz","short":"Hormuz","lat":26.5,"lon":56.4,"box":3.5},
+ {"id":"sue","source":"Suez Canal","name":"Suez Canal","short":"Suez","lat":30.5,"lon":32.4,"box":1.5},
+ {"id":"cap","source":"Cape of Good Hope","name":"Cape of Good Hope","short":"Cape","lat":-34.4,"lon":18.5,"box":3.5},
+ {"id":"pan","source":"Panama Canal","name":"Panama Canal","short":"Panama","lat":9.1,"lon":-79.7,"box":3.5},
+ {"id":"gib","source":"Gibraltar Strait","name":"Strait of Gibraltar","short":"Gibraltar","lat":35.95,"lon":-5.6,"box":1.5},
+ {"id":"bos","source":"Bosporus Strait","name":"Bosporus","short":"Bosporus","lat":41.1,"lon":29.05,"box":1.5},
+ {"id":"mal","source":"Malacca Strait","name":"Strait of Malacca","short":"Malacca","lat":2.6,"lon":101.4,"box":3.5},
+ {"id":"tai","source":"Taiwan Strait","name":"Taiwan Strait","short":"Taiwan","lat":24.5,"lon":119.5,"box":3.5}
+]

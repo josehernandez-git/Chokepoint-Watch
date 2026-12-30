@@ -1,0 +1,77 @@
+# Keeps the site current.
+#   Every day: adds new conflict news from GDELT, then publishes the site.
+#   When ship-counts.csv is uploaded: adds those counts, then publishes the site.
+# Ship counts are never downloaded here. The IMF asks for permission before bulk automated downloads.
+name: Update and publish
+
+on:
+  schedule:
+    - cron: "17 14 * * *" # 14:17 UTC, mid-morning in New York
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Add uploaded ship counts
+        id: ships
+        run: |
+          shopt -s nullglob
+          files=(ship-counts*.csv)
+          if [ ${#files[@]} -gt 0 ]; then
+            python tools/update.py --ships "${files[@]}" || echo "bad=yes" >> "$GITHUB_OUTPUT"
+            rm -- "${files[@]}"
+          fi
+
+      - name: Add missing days of news
+        run: python tools/update.py --news
+
+      - name: Save the new data
+        run: |
+          git add -A -- data ':(glob)ship-counts*.csv' 2>/dev/null || git add -A -- data
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update data"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Collect the page files
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          cp -r index.html style.css app.js rules.js data "$RUNNER_TEMP/site/"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+      - name: Publish
+        id: deploy
+        uses: actions/deploy-pages@v5
+
+      - name: Report a ship file that could not be read
+        if: steps.ships.outputs.bad == 'yes'
+        run: |
+          echo "::error::The ship file could not be used, so no ship counts changed. Make it again with the button on the page."
+          exit 1
